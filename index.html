@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CABS Miner - MiniApp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #ffffff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        :root {
+            --lime: #C0FF3E;
+            --bg-dark: #1a1a1a;
+            --card-bg: #2a2a2a;
+            --border: #3a3a3a;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding-bottom: 80px;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #2a2a2a 0%, #1f1f1f 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--lime);
+            text-align: center;
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--lime);
+        }
+
+        .balance-rate {
+            font-size: 14px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .menu-btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 500;
+            color: white;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .menu-btn:active {
+            transform: scale(0.97);
+            background-color: var(--lime);
+            color: #1a1a1a;
+        }
+
+        .action-btn {
+            background-color: var(--lime);
+            border: none;
+            border-radius: 16px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #1a1a1a;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+
+        .section {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--lime);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--lime);
+            font-size: 16px;
+            padding: 10px 0;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .pick-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg-dark);
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <div id="welcomeScreen">
+            <div class="balance-card">
+                <div style="font-size: 48px; margin-bottom: 10px;">🏆</div>
+                <div style="font-size: 24px; font-weight: bold; margin-bottom: 5px;">CABS MINER</div>
+                <div style="font-size: 14px; color: #aaa; margin-bottom: 15px;">Бот для заработка игровой валюты CABS</div>
+                <div style="text-align: left; margin-top: 15px;">
+                    <div>💰 Майнинг: 0.025 CABS/сек</div>
+                    <div>⛏ Шахта с кирками</div>
+                    <div>🏪 Биржа кирок</div>
+                    <div>📊 Статистика игроков</div>
+                </div>
+            </div>
+            <button class="action-btn" onclick="startApp()" style="width:100%">🚀 Начать</button>
+        </div>
+
+        <div id="mainScreen" class="hidden">
+            <div class="balance-card">
+                <div class="balance-amount" id="balance">0</div>
+                <div class="balance-rate">⚡ 0.025 CABS/сек</div>
+            </div>
+
+            <div class="grid">
+                <div class="menu-btn" onclick="showSection('profile')">👤 Профиль</div>
+                <div class="menu-btn" onclick="showSection('mine')">⛏ Шахта</div>
+                <div class="menu-btn" onclick="showSection('market')">🏪 Биржа</div>
+                <div class="menu-btn" onclick="showSection('upgrade')">🔨 Улучшить</div>
+                <div class="menu-btn" onclick="showSection('stats')">📊 Статистика</div>
+                <div class="menu-btn" onclick="claimDailyBonus()">🎁 Бонус</div>
+            </div>
+
+            <div id="profileSection" class="section hidden">
+                <button class="back-btn" onclick="showMainMenu()">← Назад</button>
+                <div class="section-title">👤 ПРОФИЛЬ</div>
+                <div id="profileInfo"></div>
+                <div class="section-title" style="margin-top:20px">📜 ИСТОРИЯ</div>
+                <div id="historyList"></div>
+                <div style="display:flex; gap:10px; margin-top:20px">
+                    <button class="action-btn" style="flex:1" onclick="withdraw()">💸 Вывести</button>
+                    <button class="action-btn" style="flex:1" onclick="recharge()">💰 Пополнить</button>
+                </div>
+            </div>
+
+            <div id="mineSection" class="section hidden">
+                <button class="back-btn" onclick="showMainMenu()">← Назад</button>
+                <div class="section-title">⛏ ВЫБЕРИТЕ КИРКУ</div>
+                <div id="picksList"></div>
+            </div>
+
+            <div id="marketSection" class="section hidden">
+                <button class="back-btn" onclick="showMainMenu()">← Назад</button>
+                <div class="section-title">🏪 БИРЖА КИРОК</div>
+                <div id="marketList"></div>
+            </div>
+
+            <div id="upgradeSection" class="section hidden">
+                <button class="back-btn" onclick="showMainMenu()">← Назад</button>
+                <div class="section-title">🔨 УЛУЧШЕНИЕ КИРОК</div>
+                <div id="upgradeList"></div>
+            </div>
+
+            <div id="statsSection" class="section hidden">
+                <button class="back-btn" onclick="showMainMenu()">← Назад</button>
+                <div class="section-title">📊 СТАТИСТИКА</div>
+                <div id="statsContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tg = window.Telegram?.WebApp || { initDataUnsafe: { user: { id: 8240082524 } } };
+        let userId = tg.initDataUnsafe?.user?.id || 8240082524;
+
+        let userData = {
+            balance: 12500,
+            totalWithdrawn: 2700,
+            history: [
+                { type: 'income', amount: 500, date: '12.06 14:30', reason: 'Шахта' },
+                { type: 'withdraw', amount: 3000, date: '12.06 10:15', reason: 'Вывод' },
+                { type: 'income', amount: 10000, date: '11.06 09:00', reason: 'Донат' }
+            ],
+            picks: [
+                { name: 'Деревянная', durability: 50, status: 'ready' },
+                { name: 'Железная', durability: 45, status: 'cooldown' }
+            ],
+            stats: { users: 245, totalWithdrawn: 125000, todayWithdrawn: 5000, weekWithdrawn: 25000 }
+        };
+
+        function startApp() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('mainScreen').classList.remove('hidden');
+            updateUI();
+            if (tg.expand) tg.expand();
+        }
+
+        function updateUI() {
+            document.getElementById('balance').innerText = userData.balance.toLocaleString();
+            document.getElementById('profileInfo').innerHTML = `
+                <div class="info-row"><span>🆔 ID:</span><span>${userId}</span></div>
+                <div class="info-row"><span>💰 Баланс:</span><span>${userData.balance.toLocaleString()}</span></div>
+                <div class="info-row"><span>📤 Выведено:</span><span>${userData.totalWithdrawn.toLocaleString()}</span></div>
+                <div class="info-row"><span>⭐ Ранг:</span><span>Шахтёр</span></div>
+            `;
+
+            let historyHtml = '';
+            userData.history.forEach(item => {
+                historyHtml += `<div class="history-item"><div>${item.reason}</div><div>${item.date}</div><div style="color:#C0FF3E">+${item.amount}</div></div>`;
+            });
+            document.getElementById('historyList').innerHTML = historyHtml || '<div>История пуста</div>';
+
+            let picksHtml = '';
+            userData.picks.forEach(pick => {
+                picksHtml += `<div class="pick-item"><span>⛏ ${pick.name} [${pick.durability}]</span><span>${pick.status === 'ready' ? '✅ ГОТОВО' : '⏳ 45мин'}</span></div>`;
+            });
+            document.getElementById('picksList').innerHTML = picksHtml;
+
+            document.getElementById('statsContent').innerHTML = `
+                <div class="info-row"><span>👥 Всего пользователей:</span><span>${userData.stats.users}</span></div>
+                <div class="info-row"><span>💰 Выведено всего:</span><span>${userData.stats.totalWithdrawn.toLocaleString()}</span></div>
+                <div class="info-row"><span>📅 За день:</span><span>${userData.stats.todayWithdrawn.toLocaleString()}</span></div>
+                <div class="info-row"><span>📆 За неделю:</span><span>${userData.stats.weekWithdrawn.toLocaleString()}</span></div>
+            `;
+        }
+
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`${section}Section`).classList.remove('hidden');
+        }
+
+        function showMainMenu() {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+        }
+
+        function claimDailyBonus() {
+            userData.balance += 500;
+            userData.history.unshift({ type: 'income', amount: 500, date: new Date().toLocaleString(), reason: 'Бонус' });
+            updateUI();
+            if (tg.showAlert) tg.showAlert('🎁 Вы получили 500 CABS!');
+        }
+
+        function withdraw() { if (tg.showAlert) tg.showAlert('💸 Вывод: минимальная сумма 3000 CABS'); }
+        function recharge() { if (tg.openLink) tg.openLink('https://t.me/cabsmining7'); }
+
+        if (tg.ready) tg.ready();
+    </script>
+</body>
+  </html>
